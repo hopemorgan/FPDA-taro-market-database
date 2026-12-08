@@ -1,1 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Taro Market Information Dashboard</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --card: #ffffff;
+      --primary: #1b5e20;
+      --primary-dark: #103c14;
+      --border: #d5dfd7;
+      --text: #1c241e;
+      --muted: #556358;
+    }
+    * { box-sizing: border-box; font-family: Arial, Helvetica, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 18px 24px;
+    }
+    header h1 { margin: 0; font-size: 1.4rem; }
+    header p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.9; }
+    main { max-width: 980px; margin: 24px auto; padding: 0 16px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn {
+      padding: 10px 16px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    label { display: block; font-size: 0.85rem; font-weight: bold; margin-bottom: 4px; }
+    select, input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: #fff;
+    }
+    .actions { display: flex; gap: 10px; align-items: center; }
+    button.search-btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    button.search-btn:hover { background: var(--primary-dark); }
+    table.result-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+    }
+    table.result-table th, table.result-table td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    table.result-table th { background: #eef4ef; width: 35%; }
+    .weight-banner {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: #e8f5e9;
+      border-left: 4px solid var(--primary);
+      font-weight: bold;
+    }
+    .notes { font-size: 0.9rem; color: var(--muted); line-height: 1.5; }
+    .notes ul { margin: 8px 0 0; padding-left: 20px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Taro Market Information Dashboard</h1>
+    <p>Foundational Search &amp; Display Outline — Market &amp; Production Information</p>
+  </header>
 
+  <main>
+    <div class="tabs">
+      <button class="tab-btn active" id="tab-market" onclick="switchTab('market')">1. Market Information</button>
+      <button class="tab-btn" id="tab-production" onclick="switchTab('production')">2. Production Information</button>
+    </div>
+
+    <!-- MARKET INFORMATION -->
+    <section id="section-market" class="card">
+      <h2>Market Information Search</h2>
+      <div class="filters">
+        <div>
+          <label for="m-year">Year</label>
+          <select id="m-year">
+            <option>2024</option>
+            <option selected>2025</option>
+            <option>2026</option>
+          </select>
+        </div>
+        <div>
+          <label for="m-month">Month</label>
+          <select id="m-month">
+            <option selected>January</option>
+            <option>February</option>
+            <option>March</option>
+            <option>April</option>
+            <option>May</option>
+            <option>June</option>
+            <option>July</option>
+            <option>August</option>
+            <option>September</option>
+            <option>October</option>
+            <option>November</option>
+            <option>December</option>
+          </select>
+        </div>
+        <div>
+          <label for="m-location">Location</label>
+          <select id="m-location">
+            <option>POM</option>
+            <option selected>Lae</option>
+            <option>MT Hagen</option>
+          </select>
+        </div>
+        <div>
+          <label for="m-crop">FP Crop</label>
+          <select id="m-crop">
+            <option selected>Taro</option>
+            <option>Kaukau</option>
+            <option>Potato</option>
+            <option>Tomato</option>
+            <option>B/Onion</option>
+            <option>Ginger</option>
+            <option>Carrot</option>
+            <option>R/Cabbage</option>
+          </select>
+        </div>
+        <div>
+          <label for="m-sector">Sector Type</label>
+          <select id="m-sector">
+            <option selected>Formal</option>
+            <option>Informal</option>
+          </select>
+        </div>
+        <div>
+          <label for="m-market">Market</label>
+          <select id="m-market">
+            <option selected>Lae Main Market</option>
+            <option>Supermarkets &amp; Retailers</option>
+            <option>Institutional Messing</option>
+            <option>Bulk Buyers / Exporters</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="search-btn" onclick="runMarketSearch()">Search</button>
+      </div>
+
+      <table class="result-table">
+        <tbody id="market-result-body">
+          <tr><th>Year</th><td>2025</td></tr>
+          <tr><th>Month</th><td>January</td></tr>
+          <tr><th>Location</th><td>Lae</td></tr>
+          <tr><th>FP Crop</th><td>Taro</td></tr>
+          <tr><th>Mkt Sector</th><td>Formal</td></tr>
+          <tr><th>Mkt Price</th><td>K2.70 / kg</td></tr>
+        </tbody>
+      </table>
+
+      <div class="weight-banner" id="total-weight-box">Total Weight: 10,845.23 kg sold</div>
+
+      <div class="notes" style="margin-top: 16px;">
+        <strong>Market Notes &amp; Information</strong>
+        <ul>
+          <li>Current Market Price for Taro is K2.70 (Updated 30/04/26).</li>
+          <li>Informal Markets list only the premium price of fresh produce crop; Formal Markets use weighing scales for measurement.</li>
+          <li>Weight and price data are collected 2 times in a month to represent a month's data.</li>
+          <li>Contact Fresh Produce Development Agency, Lae Office to be listed as an SME farmer, aggregator, or vendor.</li>
+          <li>Future expansion planned for crops (Potato, Sweet Potato, Brassicas, Tomato, Carrot, Fresh Ginger, Garlic, Bulb Onion, Banana, Plantain) and locations (Export, Port Moresby, Lae, Mt. Hagen).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- PRODUCTION INFORMATION -->
+    <section id="section-production" class="card hidden">
+      <h2>Production Information Search</h2>
+      <div class="filters">
+        <div>
+          <label for="p-year">Year</label>
+          <select id="p-year">
+            <option>2024</option>
+            <option selected>2025</option>
+            <option>2026</option>
+          </select>
+        </div>
+        <div>
+          <label for="p-month">Month</label>
+          <select id="p-month">
+            <option selected>January</option>
+            <option>February</option>
+            <option>March</option>
+            <option>April</option>
+            <option>May</option>
+            <option>June</option>
+            <option>July</option>
+            <option>August</option>
+            <option>September</option>
+            <option>October</option>
+            <option>November</option>
+            <option>December</option>
+          </select>
+        </div>
+        <div>
+          <label for="p-location">Location</label>
+          <select id="p-location">
+            <option selected>Lae</option>
+            <option>Port Moresby</option>
+            <option>Mt. Hagen</option>
+            <option>Export</option>
+          </select>
+        </div>
+        <div>
+          <label for="p-farmer">Farmer</label>
+          <input id="p-farmer" type="text" placeholder="Enter farmer or group name" value="Wampar Farmer Group" />
+        </div>
+        <div>
+          <label for="p-pa-type">PA Type</label>
+          <select id="p-pa-type">
+            <option selected>Production Area (PA)</option>
+            <option>Farmer Cluster</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="search-btn" onclick="runProductionSearch()">Search</button>
+      </div>
+
+      <table class="result-table">
+        <tbody id="production-result-body">
+          <tr><th>Year</th><td>2025</td></tr>
+          <tr><th>Month</th><td>January</td></tr>
+          <tr><th>Location</th><td>Lae</td></tr>
+          <tr><th>Farmer</th><td>Wampar Farmer Group</td></tr>
+        </tbody>
+      </table>
+
+      <div class="notes" style="margin-top: 16px;">
+        <strong>Production Notes</strong>
+        <ul>
+          <li>Production begins with a farmer who is part of a farmer group in a geographical setting combining land and labour into a Production Area (PA).</li>
+          <li>For Farmer or Aggregator information requiring payment, contact 70386583.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function switchTab(tab) {
+      const isMarket = tab === 'market';
+      document.getElementById('section-market').classList.toggle('hidden', !isMarket);
+      document.getElementById('section-production').classList.toggle('hidden', isMarket);
+      document.getElementById('tab-market').classList.toggle('active', isMarket);
+      document.getElementById('tab-production').classList.toggle('active', !isMarket);
+    }
+
+    function runMarketSearch() {
+      const year = document.getElementById('m-year').value;
+      const month = document.getElementById('m-month').value;
+      const location = document.getElementById('m-location').value;
+      const crop = document.getElementById('m-crop').value;
+      const sector = document.getElementById('m-sector').value;
+      const market = document.getElementById('m-market').value;
+
+      document.getElementById('market-result-body').innerHTML = `
+        <tr><th>Year</th><td>${year}</td></tr>
+        <tr><th>Month</th><td>${month}</td></tr>
+        <tr><th>Location</th><td>${location}</td></tr>
+        <tr><th>FP Crop</th><td>${crop}</td></tr>
+        <tr><th>Mkt Sector</th><td>${sector} (${market})</td></tr>
+        <tr><th>Mkt Price</th><td>K2.70 / kg</td></tr>
+      `;
+      document.getElementById('total-weight-box').textContent = 'Total Weight: 10,845.23 kg sold';
+    }
+
+    function runProductionSearch() {
+      const year = document.getElementById('p-year').value;
+      const month = document.getElementById('p-month').value;
+      const location = document.getElementById('p-location').value;
+      const farmer = document.getElementById('p-farmer').value.trim() || 'All Farmers';
+
+      document.getElementById('production-result-body').innerHTML = `
+        <tr><th>Year</th><td>${year}</td></tr>
+        <tr><th>Month</th><td>${month}</td></tr>
+        <tr><th>Location</th><td>${location}</td></tr>
+        <tr><th>Farmer</th><td>${farmer}</td></tr>
+      `;
+    }
+  </script>
+</body>
+</html>
